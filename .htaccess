@@ -1,0 +1,50 @@
+Options -Indexes -MultiViews
+ServerSignature Off
+
+# ── Security Headers ────────────────────────────────────────
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options    "nosniff"
+  Header always set X-Frame-Options           "SAMEORIGIN"
+  Header always set X-XSS-Protection          "1; mode=block"
+  Header always set Referrer-Policy           "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy        "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# ── PHP Security ────────────────────────────────────────────
+<IfModule mod_php.c>
+  php_flag  display_errors          Off
+  php_flag  expose_php              Off
+  php_value session.cookie_httponly 1
+  php_value session.use_strict_mode 1
+  php_value session.cookie_samesite Lax
+</IfModule>
+
+# ── Block direct access to sensitive folders ────────────────
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  RewriteRule ^includes/   - [F,L]
+  RewriteRule ^config/     - [F,L]
+  RewriteRule ^languages/  - [F,L]
+
+  # Block .env files and git folder
+  RewriteRule \.env$       - [F,L]
+  RewriteRule \.git        - [F,L]
+</IfModule>
+
+# ── Block direct PHP execution inside uploads ───────────────
+<FilesMatch "\.php$">
+  <If "%{REQUEST_URI} =~ m|^/uploads/|">
+    Require all denied
+  </If>
+</FilesMatch>
+
+# ── Protect sensitive file types ────────────────────────────
+<FilesMatch "\.(sql|log|sh|bak|env|json|lock|md)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
+# ── Force UTF-8 ─────────────────────────────────────────────
+AddDefaultCharset UTF-8

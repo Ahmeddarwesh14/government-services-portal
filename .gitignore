@@ -1,0 +1,29 @@
+# ── Uploaded user files (real documents) ───────────────────
+uploads/documents/*
+!uploads/documents/.gitkeep
+uploads/*
+!uploads/.gitkeep
+!uploads/.htaccess
+!uploads/documents/
+
+# ── Environment & config overrides ─────────────────────────
+.env
+.env.local
+config.local.php
+
+# ── Logs ───────────────────────────────────────────────────
+*.log
+logs/
+
+# ── OS & editor files ───────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── Backup files ────────────────────────────────────────────
+*.bak
+*.backup
+*.old
